@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ACL ICT executive dashboard for July to December 2026 KRAs.">
+  <title>ACL ICT Executive Dashboard</title>
+  <style>
+    :root { --navy:#102a43; --navy-2:#173f5f; --teal:#0f766e; --sky:#eaf4fb; --ink:#1f2937; --muted:#64748b; --line:#dbe5ed; --paper:#f7fafc; --white:#fff; --amber:#b45309; --amber-bg:#fff7e8; --red:#b42318; --red-bg:#fff1f0; --green:#18794e; --green-bg:#ecfdf3; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    button { font:inherit; }
+    .shell { min-height:100vh; display:grid; grid-template-columns:240px 1fr; }
+    .sidebar { background:var(--navy); color:#d9e8f4; padding:28px 18px; }
+    .brand { display:flex; gap:11px; align-items:center; padding:0 8px 25px; border-bottom:1px solid rgba(255,255,255,.16); }
+    .brand-mark { width:34px; height:34px; display:grid; place-items:center; background:#14b8a6; border-radius:8px; color:#062c2a; font-weight:800; }
+    .brand strong { display:block; color:#fff; font-size:15px; letter-spacing:.02em; }
+    .brand small { display:block; margin-top:2px; font-size:11px; color:#a9c3d8; }
+    .nav { margin-top:26px; display:grid; gap:6px; }
+    .nav button { width:100%; border:0; cursor:pointer; text-align:left; background:transparent; color:#bfd3e2; padding:11px 12px; border-radius:7px; }
+    .nav button:hover, .nav button[aria-selected="true"] { color:#fff; background:rgba(255,255,255,.13); }
+    .sidebar-note { margin:30px 8px 0; padding-top:18px; border-top:1px solid rgba(255,255,255,.16); color:#a9c3d8; font-size:12px; }
+    main { min-width:0; }
+    .topbar { min-height:80px; padding:18px 34px; background:var(--white); border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    h1 { margin:0; color:var(--navy); font-size:23px; line-height:1.15; letter-spacing:-.02em; }
+    .sub { margin:4px 0 0; color:var(--muted); font-size:13px; }
+    .date { border-left:3px solid var(--teal); padding-left:12px; color:var(--muted); font-size:12px; white-space:nowrap; }
+    .date b { display:block; color:var(--ink); font-size:13px; }
+    .content { max-width:1420px; padding:28px 34px 42px; }
+    .panel { display:none; }
+    .panel.active { display:block; }
+    .hero { display:flex; align-items:end; justify-content:space-between; gap:28px; margin-bottom:24px; }
+    .hero h2 { margin:0; color:var(--navy); font-size:18px; }
+    .hero p { margin:4px 0 0; color:var(--muted); }
+    .tag { padding:7px 10px; border-radius:999px; color:var(--teal); background:#e9f8f6; font-size:12px; font-weight:700; white-space:nowrap; }
+    .metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:24px; }
+    .metric { background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px; }
+    .metric .label { color:var(--muted); font-size:12px; }
+    .metric .value { margin-top:5px; color:var(--navy); font-size:29px; font-weight:750; letter-spacing:-.03em; }
+    .metric .detail { margin-top:5px; color:var(--muted); font-size:12px; }
+    .grid-2 { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(330px,.7fr); gap:20px; }
+    .card { background:var(--white); border:1px solid var(--line); border-radius:10px; }
+    .card-head { padding:18px 20px 13px; display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+    .card-head h3 { margin:0; color:var(--navy); font-size:15px; }
+    .card-head span { color:var(--muted); font-size:12px; }
+    .portfolio { padding:0 20px 18px; }
+    .portfolio-item { display:grid; grid-template-columns:minmax(160px,1.1fr) minmax(110px,.8fr) minmax(90px,.55fr) 150px; gap:16px; align-items:center; padding:14px 0; border-top:1px solid var(--line); }
+    .portfolio-item strong { color:var(--navy); font-size:13px; }
+    .portfolio-item small { display:block; margin-top:2px; color:var(--muted); font-size:12px; }
+    .bar { height:7px; overflow:hidden; background:#e8eef3; border-radius:99px; }
+    .bar i { display:block; width:0; height:100%; border-radius:99px; background:var(--teal); }
+    .progress { color:var(--muted); font-size:12px; }
+    .deadline { color:var(--muted); font-size:12px; text-align:right; }
+    .deadline b { display:block; color:var(--ink); font-weight:650; }
+    .focus { padding:0 20px 18px; }
+    .focus-item { display:flex; gap:12px; padding:14px 0; border-top:1px solid var(--line); }
+    .focus-number { flex:0 0 24px; height:24px; display:grid; place-items:center; border-radius:50%; color:var(--teal); background:#e9f8f6; font-size:12px; font-weight:700; }
+    .focus-item strong { color:var(--navy); font-size:13px; }
+    .focus-item p { margin:2px 0 0; color:var(--muted); font-size:12px; }
+    .risk { margin-top:20px; border-left:4px solid #d97706; background:var(--amber-bg); padding:15px 17px; border-radius:0 8px 8px 0; }
+    .risk b { color:#854d0e; }
+    .risk p { margin:3px 0 0; color:#8b5c20; font-size:13px; }
+    .table-wrap { overflow:auto; }
+    table { width:100%; border-collapse:collapse; min-width:850px; background:var(--white); }
+    th { background:var(--navy); color:#fff; text-align:left; padding:11px 14px; font-size:12px; font-weight:650; white-space:nowrap; }
+    td { padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; font-size:13px; }
+    td small { display:block; color:var(--muted); margin-top:2px; }
+    .status { display:inline-block; padding:4px 8px; border-radius:99px; font-size:11px; font-weight:700; white-space:nowrap; }
+    .status.progress { color:#0f5b55; background:#e9f8f6; }
+    .status.not-started { color:#556474; background:#eef3f7; }
+    .status.blocked { color:var(--red); background:var(--red-bg); }
+    .review-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+    .review-card { background:var(--white); border:1px solid var(--line); border-radius:10px; padding:20px; }
+    .review-card h3 { margin:0 0 12px; color:var(--navy); font-size:15px; }
+    .review-card ol { margin:0; padding-left:21px; color:var(--ink); }
+    .review-card li { margin:9px 0; }
+    .review-card p { margin:0; color:var(--muted); }
+    .next-list { display:grid; gap:9px; }
+    .next { padding:11px 12px; background:#f4f8fb; border-left:3px solid var(--teal); font-size:13px; }
+    .footer { margin-top:28px; color:var(--muted); font-size:12px; }
+    @media (max-width:980px) { .shell { grid-template-columns:1fr; } .sidebar { padding:14px 20px; } .brand { padding-bottom:10px; border:0; } .nav { margin:8px 0 0; display:flex; overflow:auto; } .nav button { width:auto; white-space:nowrap; } .sidebar-note { display:none; } .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .grid-2 { grid-template-columns:1fr; } .portfolio-item { grid-template-columns:1fr; gap:6px; } .deadline { text-align:left; } }
+    @media (max-width:600px) { .topbar,.content { padding-left:18px; padding-right:18px; } .topbar { align-items:flex-start; flex-direction:column; } .metrics,.review-grid { grid-template-columns:1fr; } .hero { align-items:flex-start; flex-direction:column; gap:10px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">A</div><div><strong>ACL ICT</strong><small>Executive Command Centre</small></div></div>
+      <nav class="nav" aria-label="Dashboard views">
+        <button type="button" aria-selected="true" data-view="overview">Executive overview</button>
+        <button type="button" aria-selected="false" data-view="portfolio">KRA portfolio</button>
+        <button type="button" aria-selected="false" data-view="review">Saturday review</button>
+      </nav>
+      <div class="sidebar-note">July–December 2026<br>Hospitality technology, security and digital performance</div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div><h1>ICT & Digital Transformation Dashboard</h1><p class="sub">Executive view of KRA delivery, operational priorities and decision requirements.</p></div>
+        <div class="date"><b>Reporting baseline</b>29 July 2026</div>
+      </header>
+      <div class="content">
+        <section class="panel active" id="overview">
+          <div class="hero"><div><h2>Executive overview</h2><p>Five KRAs under active management, led through a disciplined Saturday review cycle.</p></div><div class="tag">July–December 2026</div></div>
+          <div class="metrics">
+            <article class="metric"><div class="label">KRAs in portfolio</div><div class="value" id="kpi-kras">5</div><div class="detail">All original KRA areas represented</div></article>
+            <article class="metric"><div class="label">Tracked actions</div><div class="value" id="kpi-actions">27</div><div class="detail">Source of truth: Master Action Log</div></article>
+            <article class="metric"><div class="label">Actions in progress</div><div class="value" id="kpi-progress">3</div><div class="detail" id="data-source">Baseline tracker data</div></article>
+            <article class="metric"><div class="label">Immediate delivery window</div><div class="value">15 Aug</div><div class="detail">AI training and content tracker deadline</div></article>
+          </div>
+          <div class="grid-2">
+            <article class="card"><div class="card-head"><h3>KRA delivery portfolio</h3><span>Completion will update after Saturday reviews</span></div><div id="portfolio-summary" class="portfolio"></div></article>
+            <article class="card"><div class="card-head"><h3>Next operational moves</h3><span>3–9 August</span></div><div class="focus" id="focus-list"></div></article>
+          </div>
+          <div class="risk"><b>Executive watchpoint</b><p>Asset audit findings must be converted into a prioritised replacement list by September so 2027 Capex decisions are evidence-based and not delayed.</p></div>
+        </section>
+        <section class="panel" id="portfolio">
+          <div class="hero"><div><h2>KRA portfolio</h2><p>Every task from the original KRA is assigned to an owner, date and delivery status.</p></div><div class="tag">27 actions tracked</div></div>
+          <div class="card table-wrap"><table><thead><tr><th>KRA</th><th>Action</th><th>Owner / support</th><th>Due date</th><th>Status</th><th>Next step</th></tr></thead><tbody id="action-table"></tbody></table></div>
+        </section>
+        <section class="panel" id="review">
+          <div class="hero"><div><h2>Saturday governance cycle</h2><p>A short operating rhythm for accountability, decisions and next-week delivery.</p></div><div class="tag">Review every Saturday</div></div>
+          <div class="review-grid">
+            <article class="review-card"><h3>Meeting agenda — 30 minutes</h3><ol><li>Confirm completed actions and record evidence.</li><li>Review actions not finished; identify root cause.</li><li>Escalate decisions, access requirements or budget blockers.</li><li>Choose only three to five next-week priorities.</li><li>Update owner, due date and next step before closing.</li></ol></article>
+            <article class="review-card"><h3>Current week commitments</h3><div class="next-list" id="commitments"></div></article>
+          </div>
+          <div class="footer">Dashboard baseline is aligned to the ACL ICT KRA tracker. Update the Master Action Log after each Saturday review, then refresh dashboard figures before sharing with management.</div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="dashboard-config.js"></script>
+  <script>
+    const kras = [
+      { name:'Asset audit & 2027 Capex', outcome:'Accurate register, replacement priorities and 2027 budget', total:6, done:0, deadline:'Audit 30 Sep · Capex Nov' },
+      { name:'AI & automation roadmap', outcome:'Three automations and safe AI operating guidance', total:5, done:0, deadline:'Roadmap 30 Nov' },
+      { name:'Digital skills training', outcome:'80% staff participation and ICT readiness', total:4, done:0, deadline:'Launch 31 Aug' },
+      { name:'CCTV & loss prevention', outcome:'Better coverage, monitoring and corrective action', total:4, done:0, deadline:'Measures 30 Sep' },
+      { name:'Facebook visual content', outcome:'Consistent content bank and trained backup creators', total:8, done:0, deadline:'System 31 Aug · Handover 15 Dec' }
+    ];
+    let actions = [
+      ['Asset audit & 2027 Capex','Create asset-register template and audit route','Joseph · Madhu / Hazel','2 Aug','Not started','Prepare audit sheets and agree asset categories'],
+      ['Asset audit & 2027 Capex','Complete physical audit of ICT assets','Joseph · Madhu / Hazel','20 Sep','Not started','Start with network, CCTV and guest-room devices'],
+      ['Asset audit & 2027 Capex','Identify obsolete, damaged and end-of-life assets','Joseph · Madhu','25 Sep','Not started','Rate condition and replacement priority'],
+      ['Asset audit & 2027 Capex','Submit costed 2027 Capex plan and verification procedure','Joseph · Madhu / Hazel','15 Nov','Not started','Obtain supplier estimates after audit'],
+      ['Asset audit & 2027 Capex','Add content-creation equipment improvements to Capex','Joseph · Hazel / Aduda','15 Oct','Not started','Assess cameras, lighting, microphones and storage'],
+      ['Asset audit & 2027 Capex','Implement fixed-asset register system','Joseph · Finance / Madhu','30 Sep','Not started','Agree fields, ownership and tagging process'],
+      ['AI & automation roadmap','Complete 28-Day AI Training Programme','Joseph · Hazel','15 Aug','In progress','Complete modules and record practical use cases'],
+      ['AI & automation roadmap','Identify report automation opportunities','Joseph · Hazel / Finance / Operations','31 Aug','Not started','Map current process, time spent and data source'],
+      ['AI & automation roadmap','Implement three automated business processes','Joseph · Department Heads','31 Oct','Not started','Select report, helpdesk and clocking pilots'],
+      ['AI & automation roadmap','Draft AI usage guidelines','Joseph · Hazel','15 Sep','Not started','Set guest-data, confidentiality and approval rules'],
+      ['AI & automation roadmap','Publish roadmap and quarterly evaluation','Joseph · Hazel','30 Nov','Not started','Combine pilot results, costs and rollout plan'],
+      ['Digital skills training','Conduct ICT and cybersecurity awareness training','Joseph · Department Heads','31 Aug','Not started','Set department dates and prepare guide'],
+      ['Digital skills training','Deliver pre-high-season ICT readiness training','Joseph · Department Heads','15 Sep','Not started','Cover POS, guest Wi-Fi and fault reporting'],
+      ['Digital skills training','Develop user guides and digital learning materials','Joseph · Hazel','30 Sep','Not started','Publish simple task guides'],
+      ['Digital skills training','Achieve at least 80% targeted staff participation','Joseph · Department Heads','30 Nov','Not started','Track attendance and follow up absent teams'],
+      ['CCTV & loss prevention','Map high-risk areas and create audit checklist','Joseph · Madhu / Security','14 Aug','In progress','Validate blind spots, recording, time and access'],
+      ['CCTV & loss prevention','Implement area-based monitoring and exception reporting','Joseph · Security / Operations','15 Sep','Not started','Define exceptions for high-risk areas'],
+      ['CCTV & loss prevention','Conduct monthly loss-prevention reviews','Joseph · Madhu / Security','30 Sep','Not started','Create recurring agenda and audit checklist'],
+      ['CCTV & loss prevention','Track incidents and corrective actions','Joseph · Security / Operations','30 Sep','Not started','Create log with owner and closure date'],
+      ['Facebook visual content','Audit previous 12 months of Facebook content','Joseph · Hazel / Aduda','7 Aug','In progress','Identify gaps, strong posts and missing pillars'],
+      ['Facebook visual content','Implement 30-day content opportunities tracker','Joseph · Hazel / Content Team','15 Aug','Not started','Agree weekly capture opportunities'],
+      ['Facebook visual content','Create content library and train backup creators','Joseph · Hazel / Aduda','15 Dec','Not started','Set folders, naming standard and training dates'],
+      ['Facebook visual content','Lead day-to-day visual capture and editing','Joseph · Hazel / Content Team','31 Aug','Not started','Set weekly capture plan and quality standard'],
+      ['Facebook visual content','Lead People Behind the Brand pillar','Joseph · Hazel / Content Team','15 Sep','Not started','Choose first staff stories and obtain approval'],
+      ['Facebook visual content','Develop repeatable visual formats','Joseph · Hazel / Aduda','30 Sep','Not started','Create Reels, profile and event templates'],
+      ['Facebook visual content','Train two team members in content standards','Joseph · Hazel / Aduda','30 Nov','Not started','Schedule training and assess sample content'],
+      ['Facebook visual content','Capture key stories and commercial opportunities','Joseph · Hazel / Content Team','15 Dec','Not started','Use tracker in every planning meeting']
+    ];
+    const focus = [
+      ['Asset register and audit route','Prepare the register and begin ICT room, network and Wi-Fi inspection on 3 August.'],
+      ['AI Training Programme','Complete the remaining programme modules and record useful automation ideas by 15 August.'],
+      ['CCTV security baseline','Map high-risk areas, recording status and camera blind spots.'],
+      ['Staff readiness planning','Confirm cybersecurity/ICT training dates and create a simple user guide.'],
+      ['Content calendar','Complete visual audit and create the first 30-day forward content plan.']
+    ];
+    function normalizeStatus(status) { return String(status || 'Not Started').trim().toLowerCase(); }
+    function isDone(status) { return normalizeStatus(status) === 'done'; }
+    function statusClass(status) { const s = normalizeStatus(status); return s.includes('progress') ? 'progress' : s.includes('block') || s.includes('waiting') ? 'blocked' : 'not-started'; }
+    function renderDashboard() {
+      const portfolio = kras.map(k => {
+        const related = actions.filter(a => a[0] === k.name);
+        return { ...k, total: related.length, done: related.filter(a => isDone(a[4])).length };
+      });
+      const inProgress = actions.filter(a => normalizeStatus(a[4]).includes('progress')).length;
+      document.getElementById('kpi-kras').textContent = portfolio.length;
+      document.getElementById('kpi-actions').textContent = actions.length;
+      document.getElementById('kpi-progress').textContent = inProgress;
+      const summary = document.getElementById('portfolio-summary');
+      summary.innerHTML = portfolio.map(k => { const percent = k.total ? Math.round(k.done / k.total * 100) : 0; return `<div class="portfolio-item"><div><strong>${k.name}</strong><small>${k.outcome}</small></div><div><div class="bar" aria-label="${percent} percent complete"><i style="width:${percent}%"></i></div><small class="progress">${k.done}/${k.total} actions complete</small></div><div class="progress">${percent}% complete</div><div class="deadline"><b>${k.deadline.split(' · ')[0]}</b>${k.deadline.includes(' · ') ? k.deadline.split(' · ')[1] : ''}</div></div>`; }).join('');
+      document.getElementById('focus-list').innerHTML = focus.map((f,i) => `<div class="focus-item"><div class="focus-number">${i+1}</div><div><strong>${f[0]}</strong><p>${f[1]}</p></div></div>`).join('');
+      document.getElementById('commitments').innerHTML = focus.map(f => `<div class="next"><b>${f[0]}</b><br>${f[1]}</div>`).join('');
+      document.getElementById('action-table').innerHTML = actions.map(a => `<tr><td><b>${a[0]}</b></td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td><td><span class="status ${statusClass(a[4])}">${a[4]}</span></td><td>${a[5]}</td></tr>`).join('');
+    }
+    function googleDate(value, formatted) { return formatted || String(value || ''); }
+    async function loadGoogleSheet() {
+      const config = window.ACL_DASHBOARD_CONFIG || {};
+      if (!config.spreadsheetId) return;
+      const endpoint = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(config.spreadsheetId)}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(config.sheetName || 'Master Action Log')}`;
+      try {
+        const response = await fetch(endpoint);
+        if (!response.ok) throw new Error('Google Sheet is not available');
+        const raw = await response.text();
+        const json = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+        const columns = json.table.cols.map(c => c.label || '');
+        const index = label => columns.indexOf(label);
+        const required = ['KRA', 'Action / deliverable', 'Owner', 'Support', 'Due date', 'Status', 'Next step'];
+        if (required.some(label => index(label) === -1)) throw new Error('Master Action Log headings do not match the tracker');
+        const records = json.table.rows.map(row => row.c || []).filter(row => row[index('KRA')] && row[index('Action / deliverable')]).map(row => {
+          const value = label => row[index(label)]?.v ?? '';
+          const formatted = label => row[index(label)]?.f ?? '';
+          const owner = [value('Owner'), value('Support')].filter(Boolean).join(' · ');
+          return [value('KRA'), value('Action / deliverable'), owner, googleDate(value('Due date'), formatted('Due date')), value('Status') || 'Not Started', value('Next step')];
+        });
+        if (!records.length) throw new Error('No actions found in Master Action Log');
+        actions = records;
+        document.getElementById('data-source').textContent = 'Live Google Sheet data';
+      } catch (error) {
+        document.getElementById('data-source').textContent = 'Using dashboard baseline — check Google Sheet sharing';
+      }
+    }
+    renderDashboard();
+    loadGoogleSheet().then(renderDashboard);
+    document.querySelectorAll('.nav button').forEach(button => button.addEventListener('click', () => { document.querySelectorAll('.nav button').forEach(b => b.setAttribute('aria-selected','false')); document.querySelectorAll('.panel').forEach(p => p.classList.remove('active')); button.setAttribute('aria-selected','true'); document.getElementById(button.dataset.view).classList.add('active'); }));
+  </script>
+</body>
+</html>
