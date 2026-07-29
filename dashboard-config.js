@@ -3,6 +3,6 @@
   Example URL: https://docs.google.com/spreadsheets/d/THIS_IS_THE_ID/edit
 */
 window.ACL_DASHBOARD_CONFIG = {
-  spreadsheetId: 'gid=1877494241#gid=1877494241',
+  spreadsheetId: 'gid=828103362#gid=828103362',
   sheetName: 'Master Action Log'
 };
